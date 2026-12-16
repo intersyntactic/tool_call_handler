@@ -1,6 +1,32 @@
 # Changelog
 
-## 0.25.0
+## 0.1.0
+
+`is_tool` renamed `is_tool_call_handler`, now the home of the tool
+interface that was in `is_airlock_api` 0.43.0, reshaped around
+`is_agent_loop_entries`' sealed `Action<O>`. `is_airlock_api` is no longer
+a dependency.
+
+- Breaking: `Result` is `Done`, `Failed` or `NeedsAction`: the tool needs
+  one `Action` carried out before it can answer. `Action` now means what
+  the airlock rules on, from `is_agent_loop_entries`, whose every case
+  carries its own input, so `WriteAction('text')` does not compile.
+- Breaking: `run` and `runOrFail` are gone. A `NeedsAction` is built by
+  `NeedsAction.outcomeOf(action, then: ...)`, whose `then` gets the
+  `Outcome`, or `NeedsAction.outputOf(action, then: ...)`, whose `then`
+  gets only the output and which fails the tool unless the action ran to
+  the end. `then` takes the action's own output type; a test holds that by
+  analysing calls with the wrong one.
+- Breaking: `ProposesActions` is now `CarriesOutActions`, with
+  `carryOut<O>(Action<O>)` returning `Outcome<O>`; `ToolHandler.reply`
+  takes one.
+- Depends on `is_tool_definition_vocabulary` `^0.12.0`, the version
+  `is_flight_rules` 0.27.0 takes. Nothing here names what it renamed.
+- Breaking: depends on `is_program_request_vocabulary` `^0.5.0`, where
+  `ExecResult` is `RunResult`, so `execResultOutput` is `runResultOutput`.
+  What the model is told is unchanged.
+
+## is_tool 0.25.0
 
 - Depends on `is_airlock_api` `^0.39.0`, where the airlock records a deny
   on an entry it did not decide, and a reply writer that throws is denied
