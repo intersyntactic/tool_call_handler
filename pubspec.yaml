@@ -10,18 +10,14 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  # Until is_action_vocabulary 0.1.0 is published.
-  is_action_vocabulary:
-    git:
-      url: https://github.com/intersyntactic/action_vocabulary.git
-      ref: 0730b96f22c86966db4754834b7b4d56f2641c19
+  is_action_vocabulary: ^0.1.0
   is_outcome_vocabulary: ^0.5.0
   is_program_request_vocabulary: ^0.6.0
   is_tool_definition_vocabulary: ^0.13.0
 
 dev_dependencies:
   analyzer: ^14.8.0
-  is_file_request_vocabulary: ^0.7.0
+  is_file_request_vocabulary: ^0.7.1
   is_relative_path_vocabulary: ^0.2.1
   lints: ^6.1.0
   test: ^1.33.0

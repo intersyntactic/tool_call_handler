@@ -23,7 +23,8 @@ a dependency.
 - Breaking: depends on `is_program_request_vocabulary` `^0.6.0`, where
   `ExecResult` is `RunResult`, so `execResultOutput` is `runResultOutput`.
   What the model is told is unchanged.
-- Depends on `is_tool_definition_vocabulary` `^0.13.0`, `is_outcome_vocabulary`
+- Depends on `is_action_vocabulary` `^0.1.0`,
+  `is_tool_definition_vocabulary` `^0.13.0`, `is_outcome_vocabulary`
   `^0.5.0` and through them `checked_json` 0.7. A tool definition's `Field`
   takes its name as `VouchedText.constant('path')`.
 
