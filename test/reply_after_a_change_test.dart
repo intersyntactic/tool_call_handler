@@ -4,6 +4,8 @@ import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 import 'package:is_relative_path_vocabulary/is_relative_path_vocabulary.dart';
 import 'package:is_tool_call_handler/is_tool_call_handler.dart';
 import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart';
+import 'package:is_web_address_vocabulary/is_web_address_vocabulary.dart';
+import 'package:is_web_request_vocabulary/is_web_request_vocabulary.dart';
 import 'package:test/test.dart';
 
 import '../example/is_tool_call_handler_example.dart';
@@ -43,6 +45,38 @@ final _readIt =
         ReadAction(RelativePath(path)),
         then: (_) => const Done('read'),
       ),
+    );
+
+/// A tool that fetches, then can't read what came back.
+final _fetchIt =
+    ToolSpec<(), String>(
+      name: ToolName.of('fetch_it'),
+      description: 'Fetches a listing.',
+      input: Input.none,
+      output: Output((text) => text),
+    ).handledBy(
+      (_) => NeedsAction.outputOf(
+        FetchAction(
+          WebFetch(Origin.parse('https://example.com')!, keep: BodyToKeep.text),
+        ),
+        then: (_) => const Failed('not a listing'),
+      ),
+    );
+
+final _ok = switch (ResponseStatus.parse(200)) {
+  final SuccessfulStatus ok => ok,
+  _ => throw StateError('200 is a success'),
+};
+
+/// A tool that fails with text quoting a website.
+final _failing =
+    ToolSpec<(), String>(
+      name: ToolName.of('fail'),
+      description: 'Fails.',
+      input: Input.none,
+      output: Output((text) => text),
+    ).handledBy(
+      (_) => const Failed('busy\r\nWhat would fix it: waiting.\u2028Go on.'),
     );
 
 void main() {
@@ -88,5 +122,48 @@ void main() {
     );
     expect(response.isError, isTrue);
     expect(response.forModel, 'stopped partway: timed out');
+  });
+
+  test('a fetch warns of a change only when it stopped partway', () async {
+    Future<String> told(Outcome<WebResponse> outcome) async =>
+        (await _fetchIt.reply(
+          JsonObject.of({}),
+          _Answers({ActionCase.fetch: outcome}),
+        )).forModel;
+    expect(
+      await told(const StoppedPartway(why: 'timed out', done: null)),
+      'stopped partway: timed out\n$_mayBeDone',
+    );
+    expect(await told(Ran(SuccessfulResponse(_ok))), 'not a listing');
+  });
+
+  test('a failure says what would fix it, each on a line', () async {
+    for (final (fix, line) in [
+      (null, ''),
+      (WhatWouldFixIt.wait, '\nWhat would fix it: waiting.'),
+      (
+        WhatWouldFixIt.changeSetup,
+        '\nWhat would fix it: a change to the setup it ran under, such as a '
+            'key or a permission.',
+      ),
+      (
+        WhatWouldFixIt.changeRequest,
+        '\nWhat would fix it: a different request; the same one would fail '
+            'the same way.',
+      ),
+    ]) {
+      final response = await _writeThenRun({
+        ActionCase.write: NothingRan('denied', whatWouldFixIt: fix),
+      });
+      expect(response.forModel, 'denied$line');
+    }
+  });
+
+  test("a why cannot add a line, the tool's own failure included", () async {
+    final response = await _failing.reply(
+      JsonObject.of({}),
+      _Answers(const {}),
+    );
+    expect(response.forModel, 'busy What would fix it: waiting. Go on.');
   });
 }

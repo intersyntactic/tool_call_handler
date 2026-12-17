@@ -25,8 +25,8 @@ abstract final class NeedsAction<A> extends Result<A> {
   }) => _NeedsAction(action, then);
 
   /// [action] needed, with [then] given only its output: the tool fails
-  /// unless the action ran to the end. The failure says why, on one line,
-  /// and what would fix it when the outcome does. It leaves out
+  /// unless the action ran to the end. The failure says why, and what
+  /// would fix it when the outcome does. It leaves out
   /// [StoppedPartway.done], which [outcomeOf] gives.
   static NeedsAction<A> outputOf<O extends Object, A>(
     Action<O> action, {
@@ -36,10 +36,12 @@ abstract final class NeedsAction<A> extends Result<A> {
     (outcome) => switch (outcome) {
       Ran(:final output) => then(output),
       NothingRan(:final why, :final whatWouldFixIt) => Failed(
-        '${_onOneLine(why)}${_fixForModel(whatWouldFixIt)}',
+        why,
+        whatWouldFixIt: whatWouldFixIt,
       ),
       StoppedPartway(:final why, :final whatWouldFixIt) => Failed(
-        'stopped partway: ${_onOneLine(why)}${_fixForModel(whatWouldFixIt)}',
+        'stopped partway: $why',
+        whatWouldFixIt: whatWouldFixIt,
       ),
     },
   );
@@ -50,24 +52,6 @@ abstract final class NeedsAction<A> extends Result<A> {
   @override
   NeedsAction<B> map<B>(B Function(A answer) f);
 }
-
-/// [why] with its line breaks as spaces: it can quote a website, which must
-/// not be able to write a line that looks like this package's own.
-String _onOneLine(String why) =>
-    why.replaceAll(RegExp(r'[\n\v\f\r\u0085\u2028\u2029]+'), ' ');
-
-/// [fix] as a line of its own for the model, empty when the outcome didn't
-/// say.
-String _fixForModel(WhatWouldFixIt? fix) => switch (fix) {
-  null => '',
-  WhatWouldFixIt.wait => '\nWhat would fix it: waiting.',
-  WhatWouldFixIt.changeSetup =>
-    '\nWhat would fix it: a change to the setup it ran under, such as a key '
-        'or a permission.',
-  WhatWouldFixIt.changeRequest =>
-    '\nWhat would fix it: a different request; the same one would fail the '
-        'same way.',
-};
 
 /// Carries out an action and gives back what became of it; in the agent loop,
 /// by proposing it for the airlock to decide.
@@ -105,11 +89,15 @@ final class Done<A> extends Result<A> {
 }
 
 /// The tool could not answer, because [why]. A [Result] of every tool, since
-/// [Never] is a subtype of every type; the model is told [why] as an error.
+/// [Never] is a subtype of every type; the model is told [why], on one line,
+/// as an error.
 final class Failed extends Result<Never> {
-  const Failed(this.why);
+  const Failed(this.why, {this.whatWouldFixIt});
 
   final String why;
+
+  /// What would fix [why]'s cause, null when that isn't known.
+  final WhatWouldFixIt? whatWouldFixIt;
 
   /// Itself: there is no answer to give [f].
   @override

@@ -4,16 +4,20 @@
 
 - Breaking: when an action under `NeedsAction.outputOf` fails, the model is
   also told what would fix it, when the outcome says: waiting, a change to
-  the setup, or a different request. The reason is put on one line, so text
-  it quotes from a website cannot pass for a line of this package's own.
+  the setup, or a different request. `Failed` carries it as
+  `whatWouldFixIt`, so a tool that uses `outcomeOf` can give it too.
 - Breaking: when a tool fails after an action that may have changed
-  something (a write, a program, web requests or a post that ran or stopped
-  partway), `ToolHandler.reply` adds that part of the call may already have
+  something, `ToolHandler.reply` adds that part of the call may already have
   been done. This covers an earlier action in the same call, and a tool that
-  uses `outcomeOf`. Reads, fetches and model calls don't count.
+  uses `outcomeOf`. A write, a program, web requests and a post count unless
+  nothing ran; a fetch counts only when it stopped partway, as the flight
+  rules count it; a read and a model call never do.
+- Breaking: the model is told a `Failed`'s `why` on one line, so text it
+  quotes from a website cannot add a line that looks like this package's
+  own.
 - The output of finished steps is still left out of a failure: a tool that
   can finish some steps and not others uses `NeedsAction.outcomeOf`, which
-  gives `then` the whole `Outcome`. No signature changes.
+  gives `then` the whole `Outcome`.
 
 ## 0.1.0
 

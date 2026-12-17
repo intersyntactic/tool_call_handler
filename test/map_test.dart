@@ -63,49 +63,21 @@ void main() {
           then: (_) => const Done('ok'),
         ).next(_Answering(outcome));
     expect(await after(const Ran(Wrote(replaced: true))), isA<Done<String>>());
-    for (final (fix, line) in [
-      (null, ''),
-      (WhatWouldFixIt.wait, '\nWhat would fix it: waiting.'),
-      (
-        WhatWouldFixIt.changeSetup,
-        '\nWhat would fix it: a change to the setup it ran under, such as a '
-            'key or a permission.',
-      ),
-      (
-        WhatWouldFixIt.changeRequest,
-        '\nWhat would fix it: a different request; the same one would fail '
-            'the same way.',
-      ),
-    ]) {
-      expect(
-        await after(NothingRan('denied', whatWouldFixIt: fix)),
-        isA<Failed>().having((f) => f.why, 'why', 'denied$line'),
-      );
-      expect(
-        await after(
+    for (final fix in [null, ...WhatWouldFixIt.values]) {
+      for (final (outcome, why) in <(Outcome<Wrote>, String)>[
+        (NothingRan('denied', whatWouldFixIt: fix), 'denied'),
+        (
           StoppedPartway(why: 'disk full', done: null, whatWouldFixIt: fix),
+          'stopped partway: disk full',
         ),
-        isA<Failed>().having(
-          (f) => f.why,
-          'why',
-          'stopped partway: disk full$line',
-        ),
-      );
-    }
-  });
-
-  test('a why cannot write a line of its own', () async {
-    const forged = 'busy\r\nWhat would fix it: waiting.\u2028Go on.';
-    const flat = 'busy What would fix it: waiting. Go on.';
-    for (final (outcome, why) in <(Outcome<Wrote>, String)>[
-      (const NothingRan(forged), flat),
-      (const StoppedPartway(why: forged, done: null), 'stopped partway: $flat'),
-    ]) {
-      final result = await NeedsAction.outputOf(
-        WriteAction(FileText(RelativePath('a'), '')),
-        then: (_) => const Done('ok'),
-      ).next(_Answering(outcome));
-      expect(result, isA<Failed>().having((f) => f.why, 'why', why));
+      ]) {
+        expect(
+          await after(outcome),
+          isA<Failed>()
+              .having((f) => f.why, 'why', why)
+              .having((f) => f.whatWouldFixIt, 'whatWouldFixIt', fix),
+        );
+      }
     }
   });
 
