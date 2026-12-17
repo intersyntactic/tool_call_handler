@@ -1,6 +1,34 @@
 # Changelog
 
-## 0.25.0
+## 0.1.0
+
+`is_tool` renamed `is_tool_call_handler`, now the home of the tool
+interface that was in `is_airlock_api` 0.43.0, reshaped around
+`is_action_vocabulary`'s sealed `Action<O>`. `is_airlock_api` is no longer
+a dependency.
+
+- Breaking: `Result` is `Done`, `Failed` or `NeedsAction`: the tool needs
+  one `Action` carried out before it can answer. `Action` now means what
+  the airlock rules on, from `is_action_vocabulary`, whose every case
+  carries its own input, so `WriteAction('text')` does not compile.
+- Breaking: `run` and `runOrFail` are gone. A `NeedsAction` is built by
+  `NeedsAction.outcomeOf(action, then: ...)`, whose `then` gets the
+  `Outcome`, or `NeedsAction.outputOf(action, then: ...)`, whose `then`
+  gets only the output and which fails the tool unless the action ran to
+  the end. `then` takes the action's own output type; a test holds that by
+  analysing calls with the wrong one.
+- Breaking: `ProposesActions` is now `CarriesOutActions`, with
+  `carryOut<O>(Action<O>)` returning `Outcome<O>`; `ToolHandler.reply`
+  takes one.
+- Breaking: depends on `is_program_request_vocabulary` `^0.6.0`, where
+  `ExecResult` is `RunResult`, so `execResultOutput` is `runResultOutput`.
+  What the model is told is unchanged.
+- Depends on `is_action_vocabulary` `^0.1.0`,
+  `is_tool_definition_vocabulary` `^0.13.0`, `is_outcome_vocabulary`
+  `^0.5.0` and through them `checked_json` 0.7. A tool definition's `Field`
+  takes its name as `VouchedText.constant('path')`.
+
+## is_tool 0.25.0
 
 - Depends on `is_airlock_api` `^0.39.0`, where the airlock records a deny
   on an entry it did not decide, and a reply writer that throws is denied
@@ -8,35 +36,35 @@
   `readFromHistory` moved to `AirlockDecisionEntry`; nothing here names
   either. No code change in `lib`.
 
-## 0.24.0
+## is_tool 0.24.0
 
 - Depends on `is_airlock_api` `^0.38.0`, which moves to
   `is_conversation_vocabulary` `^0.9.0`, where printing a `ReplyText` or
   `GrantedReplyKey` shows its length rather than its text. Nothing here
   names either. No code change in `lib`.
 
-## 0.23.0
+## is_tool 0.23.0
 
 - Depends on `is_airlock_api` `^0.37.0`, where refusals no longer quote
   their input and `WaitingToStart` moved to `is_trajectory_runner_api`.
   Nothing here names either, and the vocabulary versions are unchanged. No
   code change in `lib`.
 
-## 0.22.0
+## is_tool 0.22.0
 
 - Depends on `is_airlock_api` `^0.36.0`, the checked_json 0.6 line, and
   moves to the vocabularies it pins: `is_program_request_vocabulary`
   `^0.4.0` and `is_tool_definition_vocabulary` `^0.11.0` (dev:
   `is_file_request_vocabulary` `^0.6.0`). No code change in `lib`.
 
-## 0.21.0
+## is_tool 0.21.0
 
 - Depends on `is_airlock_api` `^0.32.0`, where an `Allow` holds what it was
   decided for, one case per kind of program. Nothing here builds or reads
   a decision, and the vocabulary versions are unchanged. No code change in
   `lib`.
 
-## 0.20.0
+## is_tool 0.20.0
 
 - Depends on `is_airlock_api` `^0.31.0`, the web_address 0.2 line, and moves
   to the strict-JSON vocabularies it now pins: `is_program_request_vocabulary`
@@ -45,28 +73,28 @@
   `^0.2.1`). Nothing here names the types 0.31.0 changed. No code change in
   `lib`.
 
-## 0.19.0
+## is_tool 0.19.0
 
 - Depends on `is_airlock_api` `^0.30.0`, which moves `LoopUser` and `Suit` to
   is_pool_user_vocabulary. Nothing here names them, and no wire format
   changed. No code change in `lib`.
 
-## 0.18.0
+## is_tool 0.18.0
 
 - Depends on `is_airlock_api` `^0.29.0`, so on `checked_json` `^0.5.0` and
   `is_shapes` `^0.7.0`, and on `is_tool_definition_vocabulary` `^0.8.1`, the
   first release on checked_json 0.5. No code change in `lib`.
 
-## 0.17.0
+## is_tool 0.17.0
 
 - Depends on `is_airlock_api` `^0.28.0`. No code change in `lib`.
 
-## 0.16.0
+## is_tool 0.16.0
 
 - Depends on `is_airlock_api` `^0.27.0`, so on
   `is_conversation_vocabulary` `^0.3.0`. No code change in `lib`.
 
-## 0.15.0
+## is_tool 0.15.0
 
 - No longer depends on `is_effects`, which is split into vocabularies.
   `ExecResult` comes from `is_program_request_vocabulary` `^0.1.0`, with
@@ -77,14 +105,14 @@
   `^0.8.0`, so on `is_model_vocabulary` `^0.5.0`. No other code change in
   `lib`.
 
-## 0.14.0
+## is_tool 0.14.0
 
 - Depends on `is_tool_definition_vocabulary` `^0.7.0`, `is_airlock_api`
   `^0.25.0` and `is_effects` `^0.19.0`, so on `checked_json` `^0.4.0`:
   the `JsonObject` that `ToolHandler.reply` takes is now one nothing can
   change. No code change in `lib`.
 
-## 0.13.0
+## is_tool 0.13.0
 
 - Depends on `is_tool_definition_vocabulary` `^0.6.0`, the renamed
   `is_tools_api` (same types), in place of `is_tools_api`. Import
@@ -92,23 +120,23 @@
 - Depends on `is_airlock_api` `^0.24.0` and `is_effects` `^0.18.0`, so on
   `checked_json` `^0.3.0`. No code change in `lib`.
 
-## 0.12.0
+## is_tool 0.12.0
 
 - Depends on `is_airlock_api` `^0.22.0`. No code change.
 
-## 0.11.0
+## is_tool 0.11.0
 
 - Depends on `is_airlock_api` `^0.21.0` and `is_effects` `^0.17.0`.
 - `ToolHandler.reply` takes a `ProposesActions`, `Crux`'s new name: an
   interface with one method, so a test can pass a fake.
 
-## 0.10.0
+## is_tool 0.10.0
 
 - Depends on `is_tools_api` `^0.5.0`. No code change in `lib`.
 - The README example names its tool with `ToolName.of('write_and_format')`,
   since `ToolSpec.name` is now a `ToolName`.
 
-## 0.9.0
+## is_tool 0.9.0
 
 - Depends on `is_airlock_api` `^0.18.0` and `is_effects` `^0.15.0`. No code
   change in `lib`.
@@ -116,22 +144,22 @@
   that stopped partway now reaches the model as an error starting
   `stopped partway:`, unlike one where nothing ran.
 
-## 0.8.0
+## is_tool 0.8.0
 
 - Depends on `is_tools_api` `^0.4.0`. No code change.
 
-## 0.7.0
+## is_tool 0.7.0
 
 - Depends on `is_tools_api` `^0.3.0`. No code change.
 - The README example is compiled: it lives in `example/is_tool_example.dart`,
   and a test holds the README's copy to it.
 
-## 0.6.0
+## is_tool 0.6.0
 
 - Depends on `is_airlock_api` `^0.17.0` and `is_effects` `^0.14.1`. No
   code change.
 
-## 0.5.0
+## is_tool 0.5.0
 
 - Depends on `is_airlock_api` `^0.16.0` and `is_effects` `^0.13.0`. No
   code change.
@@ -139,16 +167,16 @@
   "host". The README example builds again: `RelativePath` in place of
   `PathInRepo`.
 
-## 0.4.0
+## is_tool 0.4.0
 
 - Depends on `is_airlock_api` `^0.14.0`. No code change.
 
-## 0.3.0
+## is_tool 0.3.0
 
 - Depends on `is_airlock_api` `^0.13.1` and `is_effects` `^0.12.0`. No
   code change.
 
-## 0.2.0
+## is_tool 0.2.0
 
 Breaking. Brought up to `is_airlock_api` 0.9.0.
 
@@ -158,7 +186,7 @@ Breaking. Brought up to `is_airlock_api` 0.9.0.
 - Depends on `is_airlock_api` `>=0.9.0 <0.11.0` and `is_effects`
   `>=0.7.0 <0.9.0`, built and tested at both ends of each range.
 
-## 0.1.0
+## is_tool 0.1.0
 
 - First release: `ToolHandler`, `handledBy`, `ToolResponse` and
   `execResultOutput`, an `is_tools_api` definition handled by `is_airlock_api`

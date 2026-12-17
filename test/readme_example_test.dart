@@ -24,7 +24,7 @@ void main() {
     // The example's body is indented one level inside its function.
     final example = [
       for (final line in _between(
-        File('example/is_tool_example.dart').readAsLinesSync(),
+        File('example/is_tool_call_handler_example.dart').readAsLinesSync(),
         (line) => line.trim() == '// readme-example-start',
         (line) => line.trim() == '// readme-example-end',
       ))
@@ -35,7 +35,8 @@ void main() {
       readme,
       example,
       reason:
-          'change the README example and example/is_tool_example.dart '
+          'change the README example and '
+          'example/is_tool_call_handler_example.dart '
           'together',
     );
   });

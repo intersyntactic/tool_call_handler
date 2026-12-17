@@ -1,6 +1,7 @@
-import 'package:is_airlock_api/is_airlock_api.dart';
 import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
 import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart';
+
+import 'action.dart';
 
 /// A definition, and how a call to it is carried out.
 ///
@@ -10,21 +11,24 @@ import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart
 ///
 /// Made only by [HandledBy.handledBy], so what it does takes the
 /// definition's [I] and ends in its [O]: a handler that gives a `String` for
-/// a `ToolSpec<Args, ExecResult>` does not compile.
+/// a `ToolSpec<Args, RunResult>` does not compile.
 final class ToolHandler<I, O> {
   const ToolHandler._(this.spec, this._does);
 
   final ToolSpec<I, O> spec;
   final Result<O> Function(I input) _does;
 
-  /// A call taking [input], each action proposed through [proposer], run
-  /// through to what the model is told.
+  /// A call taking [input], each action it needs carried out through
+  /// [carrier], run through to what the model is told.
   ///
   /// Here, where [I] and [O] are known, so whoever holds a handler of
   /// unknown types never handles its input or output. An input the
   /// definition does not accept is an error naming the field; nothing is run
   /// for it.
-  Future<ToolResponse> reply(JsonObject input, ProposesActions proposer) async {
+  Future<ToolResponse> reply(
+    JsonObject input,
+    CarriesOutActions carrier,
+  ) async {
     final I read;
     try {
       read = spec.input.read(input);
@@ -38,8 +42,8 @@ final class ToolHandler<I, O> {
           return ToolResponse._(spec.output.forModel(value), isError: false);
         case Failed(:final why):
           return ToolResponse._(why, isError: true);
-        case Action():
-          result = await result.next(proposer);
+        case NeedsAction():
+          result = await result.next(carrier);
       }
     }
   }
@@ -61,16 +65,16 @@ extension HandledBy<I, O> on ToolSpec<I, O> {
       ToolHandler._(this, does);
 }
 
-/// An [ExecResult] as the model is told it, for a definition whose answer is
+/// A [RunResult] as the model is told it, for a definition whose answer is
 /// one.
 ///
 /// stderr is INCLUDED even on success, and how it ended is always stated. A
 /// command that printed a warning and succeeded, and one that printed the
 /// same text and failed, are different events; a transcript that shows only
 /// stdout makes them identical. Exit 0 is not a measurement.
-const execResultOutput = Output<ExecResult>(_execForModel);
+const runResultOutput = Output<RunResult>(_runForModel);
 
-String _execForModel(ExecResult result) {
+String _runForModel(RunResult result) {
   final b = StringBuffer(switch (result) {
     Exited(:final exitCode) => 'exit $exitCode',
     Killed(:final why) => 'killed: $why; no exit code',
