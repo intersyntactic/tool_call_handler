@@ -1,45 +1,19 @@
 import 'package:is_action_vocabulary/is_action_vocabulary.dart' show Action;
 import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 
-/// What a tool's code returns for a call: its answer, that it could not
-/// answer, or that it needs an action carried out before it can. [A] is the
-/// type of the answer, the tool's output type.
-///
-/// A tool holds no driver, touches nothing and proposes nothing. Each action
-/// it needs is carried out through [CarriesOutActions], in the agent loop by
-/// proposing it for the airlock to decide, and what became of it goes to the
-/// tool's continuation. So a tool can describe nothing an [Action] cannot
-/// express.
-///
-/// Not an [Outcome], which is what happened to one action. A [NeedsAction]
-/// never reaches the model: [Done]'s value does, written out by the tool's
-/// definition, and [Failed]'s reason does, as an error.
+/// What a tool's code returns for a call: its answer of type [A], that it
+/// could not answer, or an action it needs carried out first.
 sealed class Result<A> {
   const Result();
 
-  /// This result with its answer, once there is one, given to [f].
-  ///
-  /// Carries out nothing: a [NeedsAction]'s continuation is extended, so
-  /// [f] is applied when a later [NeedsAction.next] reaches an answer, and
-  /// every action on the way is still carried out. So whoever turns a tool's
-  /// answer into what the model is told can do it without carrying out the
-  /// actions.
+  /// This result with [f] applied to its answer once there is one; carries
+  /// out nothing.
   Result<B> map<B>(B Function(A answer) f);
 }
 
-/// The tool cannot answer yet: it needs one [Action] carried out first, and
-/// goes on with what became of it.
-///
-/// The continuation travels with the result, not in the tool, so one tool
-/// can serve concurrent calls without keeping state for any of them. It is
-/// private: what it is given comes from [next], never from whoever holds the
-/// result.
-///
-/// Typed only by the answer it leads to, [A]. The action's output type stays
-/// inside, where [next] uses it, so a switch over a [Result] covers every
-/// case with `case NeedsAction()`. Built by [outcomeOf] and [outputOf],
-/// static methods rather than constructors because a constructor cannot
-/// take the action's output type as a type parameter.
+/// An [Action] the tool needs carried out, and what it does with the
+/// outcome. Built by [outcomeOf] or [outputOf]; static, since a constructor
+/// cannot take the action's output type as a type parameter.
 abstract final class NeedsAction<A> extends Result<A> {
   const NeedsAction._();
 
@@ -72,19 +46,15 @@ abstract final class NeedsAction<A> extends Result<A> {
   NeedsAction<B> map<B>(B Function(A answer) f);
 }
 
-/// Carries out an action and gives back what became of it: in the agent
-/// loop, by proposing it through the logbook for the airlock to decide and
-/// a driver to carry out.
+/// Carries out an action and gives back what became of it; in the agent loop,
+/// by proposing it for the airlock to decide.
 abstract interface class CarriesOutActions {
-  /// [action] carried out; its outcome once the airlock has decided it and,
-  /// if allowed, a driver has carried it out.
+  /// [action]'s outcome. It must be the outcome of [action] itself: an
+  /// implementation that returns one from elsewhere bypasses the airlock.
   Future<Outcome<O>> carryOut<O extends Object>(Action<O> action);
 }
 
-/// A [NeedsAction] of an [Action] giving [O].
-///
-/// Made only by [NeedsAction.outcomeOf] and [NeedsAction.outputOf], so the
-/// continuation takes the action's own output type.
+/// A [NeedsAction] of an [Action] giving [O], whose continuation takes [O].
 final class _NeedsAction<O extends Object, A> extends NeedsAction<A> {
   const _NeedsAction(this._action, this._then) : super._();
 

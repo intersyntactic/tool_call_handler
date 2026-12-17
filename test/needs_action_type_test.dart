@@ -11,8 +11,8 @@ import 'package:test/test.dart';
 /// The file sits in the package's `.dart_tool`, so it resolves with the
 /// package's own dependencies.
 Future<List<Diagnostic>> _diagnosticsOf(String body) async {
-  final folder = Directory('.dart_tool/needs_action_type_test')
-    ..createSync(recursive: true);
+  final folder = Directory('.dart_tool')
+      .createTempSync('needs_action_type_test_');
   final file = File('${folder.absolute.path}/probe.dart')
     ..writeAsStringSync('''
 import 'package:is_action_vocabulary/is_action_vocabulary.dart';
