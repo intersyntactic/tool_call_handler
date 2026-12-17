@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Breaking: depends on `is_program_request_vocabulary` ^0.7.0, where `Args`
+  is built with `Args.parse`, null for an argument a program can't be given
+  (a lone surrogate or a noncharacter), and on `is_action_vocabulary`
+  ^0.2.0, which moves to it. `RunAction` and `RunResult` come from these,
+  so the move is breaking here too. The example refuses the call when
+  `Args.parse` gives null. No code change in `lib`.
+
 ## 0.2.0
 
 - Breaking: when an action under `NeedsAction.outputOf` fails, the model is
