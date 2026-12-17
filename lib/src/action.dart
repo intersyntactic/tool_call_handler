@@ -25,10 +25,9 @@ abstract final class NeedsAction<A> extends Result<A> {
   }) => _NeedsAction(action, then);
 
   /// [action] needed, with [then] given only its output: the tool fails
-  /// unless the action ran to the end. The failure says why, what would fix
-  /// it when the outcome does, and, for an action that stopped partway, that
-  /// some of it may be done. It leaves out [StoppedPartway.done], which
-  /// [outcomeOf] gives.
+  /// unless the action ran to the end. The failure says why, on one line,
+  /// and what would fix it when the outcome does. It leaves out
+  /// [StoppedPartway.done], which [outcomeOf] gives.
   static NeedsAction<A> outputOf<O extends Object, A>(
     Action<O> action, {
     required Result<A> Function(O output) then,
@@ -37,11 +36,10 @@ abstract final class NeedsAction<A> extends Result<A> {
     (outcome) => switch (outcome) {
       Ran(:final output) => then(output),
       NothingRan(:final why, :final whatWouldFixIt) => Failed(
-        '$why${_fixForModel(whatWouldFixIt)}',
+        '${_onOneLine(why)}${_fixForModel(whatWouldFixIt)}',
       ),
       StoppedPartway(:final why, :final whatWouldFixIt) => Failed(
-        'stopped partway: $why${_fixForModel(whatWouldFixIt)}\n'
-        'Some of it may already be done, so do not simply repeat it.',
+        'stopped partway: ${_onOneLine(why)}${_fixForModel(whatWouldFixIt)}',
       ),
     },
   );
@@ -53,12 +51,16 @@ abstract final class NeedsAction<A> extends Result<A> {
   NeedsAction<B> map<B>(B Function(A answer) f);
 }
 
+/// [why] with its line breaks as spaces: it can quote a website, which must
+/// not be able to write a line that looks like this package's own.
+String _onOneLine(String why) =>
+    why.replaceAll(RegExp(r'[\n\v\f\r\u0085\u2028\u2029]+'), ' ');
+
 /// [fix] as a line of its own for the model, empty when the outcome didn't
 /// say.
 String _fixForModel(WhatWouldFixIt? fix) => switch (fix) {
   null => '',
-  WhatWouldFixIt.wait =>
-    '\nWhat would fix it: time alone; nothing needs to change.',
+  WhatWouldFixIt.wait => '\nWhat would fix it: waiting.',
   WhatWouldFixIt.changeSetup =>
     '\nWhat would fix it: a change to the setup it ran under, such as a key '
         'or a permission.',

@@ -1,3 +1,6 @@
+import 'package:is_action_vocabulary/is_action_vocabulary.dart'
+    show Action, ActionCase;
+import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
 import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart';
 
@@ -24,7 +27,8 @@ final class ToolHandler<I, O> {
   /// Here, where [I] and [O] are known, so whoever holds a handler of
   /// unknown types never handles its input or output. An input the
   /// definition does not accept is an error naming the field; nothing is run
-  /// for it.
+  /// for it. A failure after an action that may have changed something says
+  /// so, whichever action failed.
   Future<ToolResponse> reply(
     JsonObject input,
     CarriesOutActions carrier,
@@ -35,19 +39,58 @@ final class ToolHandler<I, O> {
     } on JsonFieldException catch (e) {
       return ToolResponse._(e.message, isError: true);
     }
+    final noting = _NotesChanges(carrier);
     var result = _does(read);
     while (true) {
       switch (result) {
         case Done(:final value):
           return ToolResponse._(spec.output.forModel(value), isError: false);
         case Failed(:final why):
-          return ToolResponse._(why, isError: true);
+          return ToolResponse._(
+            noting.mayHaveChangedSomething ? '$why\n$_mayBeDone' : why,
+            isError: true,
+          );
         case NeedsAction():
-          result = await result.next(carrier);
+          result = await result.next(noting);
       }
     }
   }
 }
+
+const _mayBeDone =
+    'Part of this call may already have been done. Check what was done before '
+    'trying again.';
+
+/// Carries out each action through [_carrier], noting whether any may have
+/// changed something.
+final class _NotesChanges implements CarriesOutActions {
+  _NotesChanges(this._carrier);
+
+  final CarriesOutActions _carrier;
+  bool mayHaveChangedSomething = false;
+
+  @override
+  Future<Outcome<O>> carryOut<O extends Object>(Action<O> action) async {
+    final outcome = await _carrier.carryOut(action);
+    if (_canChangeSomething(action.actionCase) && outcome is! NothingRan) {
+      mayHaveChangedSomething = true;
+    }
+    return outcome;
+  }
+}
+
+/// Whether an action of [actionCase] can change anything in the world. A
+/// program can, whatever it is; a fetch is a GET that sends no body.
+bool _canChangeSomething(ActionCase actionCase) => switch (actionCase) {
+  ActionCase.read ||
+  ActionCase.readBytes ||
+  ActionCase.fetch ||
+  ActionCase.askTheModel => false,
+  ActionCase.write ||
+  ActionCase.run ||
+  ActionCase.makeWebRequests ||
+  ActionCase.post => true,
+};
 
 /// What the model is told of a call: [forModel], as its tool result, marked
 /// [isError] when the call failed.
