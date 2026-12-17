@@ -3,7 +3,7 @@ description: >-
   What an intersyntactic tool does when it is called: the actions it needs
   carried out, a tool definition from is_tool_definition_vocabulary handled
   by them, and a call run through to what the model is told.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/intersyntactic/tool_call_handler
 
 environment:
@@ -19,5 +19,7 @@ dev_dependencies:
   analyzer: ^14.8.0
   is_file_request_vocabulary: ^0.7.1
   is_relative_path_vocabulary: ^0.2.1
+  is_web_address_vocabulary: ^0.4.2
+  is_web_request_vocabulary: ^0.12.0
   lints: ^6.1.0
   test: ^1.33.0

@@ -25,8 +25,9 @@ abstract final class NeedsAction<A> extends Result<A> {
   }) => _NeedsAction(action, then);
 
   /// [action] needed, with [then] given only its output: the tool fails
-  /// unless the action ran to the end. Stopping partway says so in the
-  /// failure, since unlike nothing running, the world has changed.
+  /// unless the action ran to the end. The failure says why, and what
+  /// would fix it when the outcome does. It leaves out
+  /// [StoppedPartway.done], which [outcomeOf] gives.
   static NeedsAction<A> outputOf<O extends Object, A>(
     Action<O> action, {
     required Result<A> Function(O output) then,
@@ -34,8 +35,14 @@ abstract final class NeedsAction<A> extends Result<A> {
     action,
     (outcome) => switch (outcome) {
       Ran(:final output) => then(output),
-      NothingRan(:final why) => Failed(why),
-      StoppedPartway(:final why) => Failed('stopped partway: $why'),
+      NothingRan(:final why, :final whatWouldFixIt) => Failed(
+        why,
+        whatWouldFixIt: whatWouldFixIt,
+      ),
+      StoppedPartway(:final why, :final whatWouldFixIt) => Failed(
+        'stopped partway: $why',
+        whatWouldFixIt: whatWouldFixIt,
+      ),
     },
   );
 
@@ -82,11 +89,15 @@ final class Done<A> extends Result<A> {
 }
 
 /// The tool could not answer, because [why]. A [Result] of every tool, since
-/// [Never] is a subtype of every type; the model is told [why] as an error.
+/// [Never] is a subtype of every type; the model is told [why], on one line,
+/// as an error.
 final class Failed extends Result<Never> {
-  const Failed(this.why);
+  const Failed(this.why, {this.whatWouldFixIt});
 
   final String why;
+
+  /// What would fix [why]'s cause, null when that isn't known.
+  final WhatWouldFixIt? whatWouldFixIt;
 
   /// Itself: there is no answer to give [f].
   @override

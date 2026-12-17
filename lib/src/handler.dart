@@ -1,3 +1,6 @@
+import 'package:is_action_vocabulary/is_action_vocabulary.dart'
+    show Action, ActionCase;
+import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
 import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart';
 
@@ -24,7 +27,8 @@ final class ToolHandler<I, O> {
   /// Here, where [I] and [O] are known, so whoever holds a handler of
   /// unknown types never handles its input or output. An input the
   /// definition does not accept is an error naming the field; nothing is run
-  /// for it.
+  /// for it. A failure after an action that may have changed something says
+  /// so, whichever action failed.
   Future<ToolResponse> reply(
     JsonObject input,
     CarriesOutActions carrier,
@@ -35,19 +39,82 @@ final class ToolHandler<I, O> {
     } on JsonFieldException catch (e) {
       return ToolResponse._(e.message, isError: true);
     }
+    final noting = _NotesChanges(carrier);
     var result = _does(read);
     while (true) {
       switch (result) {
         case Done(:final value):
           return ToolResponse._(spec.output.forModel(value), isError: false);
-        case Failed(:final why):
-          return ToolResponse._(why, isError: true);
+        case Failed(:final why, :final whatWouldFixIt):
+          final mayBeDone = noting.mayHaveChangedSomething
+              ? '\n$_mayBeDone'
+              : '';
+          return ToolResponse._(
+            '${_onOneLine(why)}${_fixForModel(whatWouldFixIt)}$mayBeDone',
+            isError: true,
+          );
         case NeedsAction():
-          result = await result.next(carrier);
+          result = await result.next(noting);
       }
     }
   }
 }
+
+/// [why] with its line breaks as spaces: it can quote a website, which must
+/// not be able to add a line that looks like this package's own.
+String _onOneLine(String why) =>
+    why.replaceAll(RegExp(r'[\n\v\f\r\u0085\u2028\u2029]+'), ' ');
+
+/// [fix] as a line of its own for the model, empty when the outcome didn't
+/// say.
+String _fixForModel(WhatWouldFixIt? fix) => switch (fix) {
+  null => '',
+  WhatWouldFixIt.wait => '\nWhat would fix it: waiting.',
+  WhatWouldFixIt.changeSetup =>
+    '\nWhat would fix it: a change to the setup it ran under, such as a key '
+        'or a permission.',
+  WhatWouldFixIt.changeRequest =>
+    '\nWhat would fix it: a different request; the same one would fail the '
+        'same way.',
+};
+
+const _mayBeDone =
+    'Part of this call may already have been done. Check what was done before '
+    'trying again.';
+
+/// Carries out each action through [_carrier], noting whether any may have
+/// changed something.
+final class _NotesChanges implements CarriesOutActions {
+  _NotesChanges(this._carrier);
+
+  final CarriesOutActions _carrier;
+  bool mayHaveChangedSomething = false;
+
+  @override
+  Future<Outcome<O>> carryOut<O extends Object>(Action<O> action) async {
+    final outcome = await _carrier.carryOut(action);
+    if (_mayHaveChangedSomething(action.actionCase, outcome)) {
+      mayHaveChangedSomething = true;
+    }
+    return outcome;
+  }
+}
+
+/// Whether an action of [actionCase] that came to [outcome] may have changed
+/// something. A program can change anything. A fetch counts only when it
+/// stopped partway, as the flight rules count it: they don't assume a GET is
+/// safe to repeat.
+bool _mayHaveChangedSomething(ActionCase actionCase, Outcome<Object> outcome) =>
+    switch (actionCase) {
+      ActionCase.read ||
+      ActionCase.readBytes ||
+      ActionCase.askTheModel => false,
+      ActionCase.fetch => outcome is StoppedPartway,
+      ActionCase.write ||
+      ActionCase.run ||
+      ActionCase.makeWebRequests ||
+      ActionCase.post => outcome is! NothingRan,
+    };
 
 /// What the model is told of a call: [forModel], as its tool result, marked
 /// [isError] when the call failed.

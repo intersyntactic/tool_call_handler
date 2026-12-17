@@ -41,9 +41,10 @@ final response = await writeAndFormat.reply(input, carrier);
   own output type: `then: (String text) => ...` on a `WriteAction` does not
   compile either. `outcomeOf` gives `then` the `Outcome` (ran, nothing ran,
   or stopped partway); `outputOf` gives it only the output, and fails the
-  tool when nothing ran or the action stopped partway. They are static
-  methods, not constructors, because a Dart constructor cannot take the
-  action's output type as a type parameter.
+  tool when nothing ran or the action stopped partway, with why and, if the
+  outcome says, what would fix it. To tell the model which steps finished,
+  use `outcomeOf`. They are static methods, not constructors, because a Dart
+  constructor cannot take the action's output type as a type parameter.
 - `spec.handledBy(does)`: a `ToolHandler<I, O>`. `does` is given a call's
   input and returns the actions it takes and the answer they lead to, a
   `Result<O>`; it touches nothing. It must take the
@@ -54,7 +55,8 @@ final response = await writeAndFormat.reply(input, carrier);
   the logbook to keep; in a test, a fake with one method), and renders `Done`
   with the definition's `Output`. An input
   the definition refuses, and a `Failed`, become a `ToolResponse` with
-  `isError`.
+  `isError`. A failure after an action that may have changed something also
+  tells the model that part of the call may already have been done.
 - `runResultOutput`: an `Output` for a tool whose answer is an
   `is_program_request_vocabulary` `RunResult`: how it ended (`exit 0`, or
   `killed: why`) and its stdout and stderr, both always shown. Exit 0 is

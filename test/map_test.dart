@@ -63,14 +63,22 @@ void main() {
           then: (_) => const Done('ok'),
         ).next(_Answering(outcome));
     expect(await after(const Ran(Wrote(replaced: true))), isA<Done<String>>());
-    expect(
-      await after(const NothingRan('denied')),
-      isA<Failed>().having((f) => f.why, 'why', 'denied'),
-    );
-    expect(
-      await after(const StoppedPartway(why: 'disk full', done: null)),
-      isA<Failed>().having((f) => f.why, 'why', 'stopped partway: disk full'),
-    );
+    for (final fix in [null, ...WhatWouldFixIt.values]) {
+      for (final (outcome, why) in <(Outcome<Wrote>, String)>[
+        (NothingRan('denied', whatWouldFixIt: fix), 'denied'),
+        (
+          StoppedPartway(why: 'disk full', done: null, whatWouldFixIt: fix),
+          'stopped partway: disk full',
+        ),
+      ]) {
+        expect(
+          await after(outcome),
+          isA<Failed>()
+              .having((f) => f.why, 'why', why)
+              .having((f) => f.whatWouldFixIt, 'whatWouldFixIt', fix),
+        );
+      }
+    }
   });
 
   test('outcomeOf gives the continuation every outcome', () async {
