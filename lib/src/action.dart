@@ -25,8 +25,10 @@ abstract final class NeedsAction<A> extends Result<A> {
   }) => _NeedsAction(action, then);
 
   /// [action] needed, with [then] given only its output: the tool fails
-  /// unless the action ran to the end. Stopping partway says so in the
-  /// failure, since unlike nothing running, the world has changed.
+  /// unless the action ran to the end. The failure says why, what would fix
+  /// it when the outcome does, and, for an action that stopped partway, that
+  /// some of it may be done. It leaves out [StoppedPartway.done], which
+  /// [outcomeOf] gives.
   static NeedsAction<A> outputOf<O extends Object, A>(
     Action<O> action, {
     required Result<A> Function(O output) then,
@@ -34,8 +36,13 @@ abstract final class NeedsAction<A> extends Result<A> {
     action,
     (outcome) => switch (outcome) {
       Ran(:final output) => then(output),
-      NothingRan(:final why) => Failed(why),
-      StoppedPartway(:final why) => Failed('stopped partway: $why'),
+      NothingRan(:final why, :final whatWouldFixIt) => Failed(
+        '$why${_fixForModel(whatWouldFixIt)}',
+      ),
+      StoppedPartway(:final why, :final whatWouldFixIt) => Failed(
+        'stopped partway: $why${_fixForModel(whatWouldFixIt)}\n'
+        'Some of it may already be done, so do not simply repeat it.',
+      ),
     },
   );
 
@@ -45,6 +52,20 @@ abstract final class NeedsAction<A> extends Result<A> {
   @override
   NeedsAction<B> map<B>(B Function(A answer) f);
 }
+
+/// [fix] as a line of its own for the model, empty when the outcome didn't
+/// say.
+String _fixForModel(WhatWouldFixIt? fix) => switch (fix) {
+  null => '',
+  WhatWouldFixIt.wait =>
+    '\nWhat would fix it: time alone; nothing needs to change.',
+  WhatWouldFixIt.changeSetup =>
+    '\nWhat would fix it: a change to the setup it ran under, such as a key '
+        'or a permission.',
+  WhatWouldFixIt.changeRequest =>
+    '\nWhat would fix it: a different request; the same one would fail the '
+        'same way.',
+};
 
 /// Carries out an action and gives back what became of it; in the agent loop,
 /// by proposing it for the airlock to decide.

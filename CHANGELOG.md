@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- Breaking: what the model is told when an action under
+  `NeedsAction.outputOf` fails. After the reason, it now says what would
+  fix it, when the outcome does: time alone, a change to the setup, or a
+  different request. When the action stopped partway it also says that some
+  of it may already be done, so not to simply repeat it. The output of the
+  finished steps is still left out: a tool that can finish some steps and
+  not others uses `NeedsAction.outcomeOf`, which gives `then` the whole
+  `Outcome`. No signature changes.
+
 ## 0.1.0
 
 `is_tool` renamed `is_tool_call_handler`, now the home of the tool

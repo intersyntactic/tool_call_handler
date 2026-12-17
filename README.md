@@ -41,7 +41,10 @@ final response = await writeAndFormat.reply(input, carrier);
   own output type: `then: (String text) => ...` on a `WriteAction` does not
   compile either. `outcomeOf` gives `then` the `Outcome` (ran, nothing ran,
   or stopped partway); `outputOf` gives it only the output, and fails the
-  tool when nothing ran or the action stopped partway. They are static
+  tool when nothing ran or the action stopped partway, telling the model
+  why, what would fix it if the outcome says, and whether some of it may
+  already be done. To tell the model which steps finished, use `outcomeOf`.
+  They are static
   methods, not constructors, because a Dart constructor cannot take the
   action's output type as a type parameter.
 - `spec.handledBy(does)`: a `ToolHandler<I, O>`. `does` is given a call's

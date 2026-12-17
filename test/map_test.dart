@@ -63,14 +63,38 @@ void main() {
           then: (_) => const Done('ok'),
         ).next(_Answering(outcome));
     expect(await after(const Ran(Wrote(replaced: true))), isA<Done<String>>());
-    expect(
-      await after(const NothingRan('denied')),
-      isA<Failed>().having((f) => f.why, 'why', 'denied'),
-    );
-    expect(
-      await after(const StoppedPartway(why: 'disk full', done: null)),
-      isA<Failed>().having((f) => f.why, 'why', 'stopped partway: disk full'),
-    );
+    const wait = 'What would fix it: time alone; nothing needs to change.';
+    const changeSetup =
+        'What would fix it: a change to the setup it ran under, such as a '
+        'key or a permission.';
+    const changeRequest =
+        'What would fix it: a different request; the same one would fail the '
+        'same way.';
+    const maybeDone =
+        'Some of it may already be done, so do not simply repeat it.';
+    for (final (fix, line) in [
+      (null, ''),
+      (WhatWouldFixIt.wait, '\n$wait'),
+      (WhatWouldFixIt.changeSetup, '\n$changeSetup'),
+      (WhatWouldFixIt.changeRequest, '\n$changeRequest'),
+    ]) {
+      expect(
+        await after(NothingRan('denied', whatWouldFixIt: fix)),
+        isA<Failed>().having((f) => f.why, 'why', 'denied$line'),
+      );
+      for (final done in [null, const Wrote(replaced: true)]) {
+        expect(
+          await after(
+            StoppedPartway(why: 'disk full', done: done, whatWouldFixIt: fix),
+          ),
+          isA<Failed>().having(
+            (f) => f.why,
+            'why',
+            'stopped partway: disk full$line\n$maybeDone',
+          ),
+        );
+      }
+    }
   });
 
   test('outcomeOf gives the continuation every outcome', () async {
