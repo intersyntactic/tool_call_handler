@@ -24,10 +24,13 @@ final writeAndFormat =
     ).handledBy(
       (file) => NeedsAction.outputOf(
         WriteAction(file),
-        then: (wrote) => NeedsAction.outputOf(
-          RunAction(dart, Args(['format', file.path.value])),
-          then: Done.new,
-        ),
+        then: (wrote) => switch (Args.parse(['format', file.path.value])) {
+          final args? => NeedsAction.outputOf(
+            RunAction(dart, args),
+            then: Done.new,
+          ),
+          null => const Failed('a program cannot be given this path'),
+        },
       ),
     );
 
