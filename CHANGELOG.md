@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Breaking: depends on `is_action_vocabulary` ^0.3.0, which moves to
+  `is_file_request_vocabulary` ^0.9.0 and through it to
+  `is_trajectory_os_user_vocabulary` ^0.4.0. `Action` comes from it, so the
+  move is breaking here too. No code change in `lib`.
+
 ## 0.3.0
 
 - Breaking: depends on `is_program_request_vocabulary` ^0.7.0, where `Args`
