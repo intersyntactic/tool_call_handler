@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Breaking: depends on `is_action_vocabulary` ^0.4.0, where a fetch or web
+  request names the `account` it goes as, not a `signIn`, and on
+  `is_tool_definition_vocabulary` ^0.13.1, on `is_model_vocabulary` ^0.10.0.
+  `Action` comes from the first, so the move is breaking here too. No code
+  change in `lib`.
+
 ## 0.4.0
 
 - Breaking: depends on `is_action_vocabulary` ^0.3.0, which moves to
