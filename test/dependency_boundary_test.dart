@@ -41,7 +41,7 @@ bool _allowed(String target) {
   return switch (uri.scheme) {
     'dart' => _allowedSdk.contains(target),
     'package' => const {
-      'is_agent_loop_entries',
+      'is_action_vocabulary',
       'is_outcome_vocabulary',
       'is_program_request_vocabulary',
       'is_tool_definition_vocabulary',

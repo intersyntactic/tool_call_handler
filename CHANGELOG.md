@@ -4,12 +4,12 @@
 
 `is_tool` renamed `is_tool_call_handler`, now the home of the tool
 interface that was in `is_airlock_api` 0.43.0, reshaped around
-`is_agent_loop_entries`' sealed `Action<O>`. `is_airlock_api` is no longer
+`is_action_vocabulary`'s sealed `Action<O>`. `is_airlock_api` is no longer
 a dependency.
 
 - Breaking: `Result` is `Done`, `Failed` or `NeedsAction`: the tool needs
   one `Action` carried out before it can answer. `Action` now means what
-  the airlock rules on, from `is_agent_loop_entries`, whose every case
+  the airlock rules on, from `is_action_vocabulary`, whose every case
   carries its own input, so `WriteAction('text')` does not compile.
 - Breaking: `run` and `runOrFail` are gone. A `NeedsAction` is built by
   `NeedsAction.outcomeOf(action, then: ...)`, whose `then` gets the
@@ -20,11 +20,12 @@ a dependency.
 - Breaking: `ProposesActions` is now `CarriesOutActions`, with
   `carryOut<O>(Action<O>)` returning `Outcome<O>`; `ToolHandler.reply`
   takes one.
-- Depends on `is_tool_definition_vocabulary` `^0.12.0`, the version
-  `is_flight_rules` 0.27.0 takes. Nothing here names what it renamed.
-- Breaking: depends on `is_program_request_vocabulary` `^0.5.0`, where
+- Breaking: depends on `is_program_request_vocabulary` `^0.6.0`, where
   `ExecResult` is `RunResult`, so `execResultOutput` is `runResultOutput`.
   What the model is told is unchanged.
+- Depends on `is_tool_definition_vocabulary` `^0.13.0`, `is_outcome_vocabulary`
+  `^0.5.0` and through them `checked_json` 0.7. A tool definition's `Field`
+  takes its name as `VouchedText.constant('path')`.
 
 ## is_tool 0.25.0
 

@@ -1,4 +1,4 @@
-import 'package:is_agent_loop_entries/is_agent_loop_entries.dart' show Action;
+import 'package:is_action_vocabulary/is_action_vocabulary.dart' show Action;
 import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 
 /// What a tool's code returns for a call: its answer, that it could not

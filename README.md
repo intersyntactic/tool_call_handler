@@ -2,7 +2,7 @@
 
 What an intersyntactic tool does when it is called. A tool's code returns a
 `Result`: its answer (`Done`), why it has none (`Failed`), or `NeedsAction`:
-it needs one `is_agent_loop_entries` `Action` carried out first (which the
+it needs one `is_action_vocabulary` `Action` carried out first (which the
 airlock decides), and goes on with what became of it. A tool is its
 definition from `is_tool_definition_vocabulary`: what the model sees, what a
 call takes and what it returns. It does not carry what it does: that is passed to `handledBy`,
@@ -16,8 +16,8 @@ final writeAndFormat =
       name: ToolName.of('write_and_format'),
       description: 'Writes a Dart file, then formats it.',
       input: Input.fields2(
-        Field('path', Schema.string()),
-        Field('text', Schema.string()),
+        Field(VouchedText.constant('path'), Schema.string()),
+        Field(VouchedText.constant('text'), Schema.string()),
         (String path, String text) => FileText(RelativePath(path), text),
       ),
       output: runResultOutput,
@@ -60,7 +60,7 @@ final response = await writeAndFormat.reply(input, carrier);
   `killed: why`) and its stdout and stderr, both always shown. Exit 0 is
   not a measurement.
 
-The library imports `is_agent_loop_entries`, `is_outcome_vocabulary`,
+The library imports `is_action_vocabulary`, `is_outcome_vocabulary`,
 `is_program_request_vocabulary` and `is_tool_definition_vocabulary`, and no
 runner, client or effect; a test
 reads every directive's URI from Dart's parse tree and holds it to that.

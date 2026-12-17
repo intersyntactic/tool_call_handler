@@ -15,7 +15,7 @@ Future<List<Diagnostic>> _diagnosticsOf(String body) async {
     ..createSync(recursive: true);
   final file = File('${folder.absolute.path}/probe.dart')
     ..writeAsStringSync('''
-import 'package:is_agent_loop_entries/is_agent_loop_entries.dart';
+import 'package:is_action_vocabulary/is_action_vocabulary.dart';
 import 'package:is_file_request_vocabulary/is_file_request_vocabulary.dart';
 import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 import 'package:is_relative_path_vocabulary/is_relative_path_vocabulary.dart';

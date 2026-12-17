@@ -1,4 +1,4 @@
-import 'package:is_agent_loop_entries/is_agent_loop_entries.dart';
+import 'package:is_action_vocabulary/is_action_vocabulary.dart';
 import 'package:is_file_request_vocabulary/is_file_request_vocabulary.dart';
 import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
 import 'package:is_relative_path_vocabulary/is_relative_path_vocabulary.dart';
@@ -21,8 +21,8 @@ Future<ToolResponse> writeAndFormatReply(
         name: ToolName.of('write_and_format'),
         description: 'Writes a Dart file, then formats it.',
         input: Input.fields2(
-          Field('path', Schema.string()),
-          Field('text', Schema.string()),
+          Field(VouchedText.constant('path'), Schema.string()),
+          Field(VouchedText.constant('text'), Schema.string()),
           (String path, String text) => FileText(RelativePath(path), text),
         ),
         output: runResultOutput,
