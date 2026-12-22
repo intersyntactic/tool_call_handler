@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0
+
+- Breaking: depends on `is_action_vocabulary` ^0.5.0, on
+  `is_conversation_vocabulary` ^0.16.0, where a post's outcome is one
+  `PostedMessage` form for any well-formed platform name. `Action` comes
+  from it, so the move is breaking here too. No code change in `lib`.
+
+## 0.6.0
+
+- Breaking: depends on `is_tool_definition_vocabulary` ^0.14.0, on
+  `is_tool_expression_vocabulary` ^0.4.0, whose text values refuse lone
+  surrogates and noncharacters and whose `ParameterName.limits` and
+  `RecordKey.limits` are now `.rules`. No code change in `lib`.
+
 ## 0.5.0
 
 - Breaking: depends on `is_action_vocabulary` ^0.4.0, where a fetch or web
