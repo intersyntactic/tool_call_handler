@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Breaking: depends on `is_tool_definition_vocabulary` ^0.14.0, on
+  `is_tool_expression_vocabulary` ^0.4.0, whose text values refuse lone
+  surrogates and noncharacters and whose `ParameterName.limits` and
+  `RecordKey.limits` are now `.rules`. No code change in `lib`.
+
 ## 0.5.0
 
 - Breaking: depends on `is_action_vocabulary` ^0.4.0, where a fetch or web
