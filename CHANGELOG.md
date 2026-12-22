@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Breaking: depends on `is_action_vocabulary` ^0.5.0, on
+  `is_conversation_vocabulary` ^0.16.0, where a post's outcome is one
+  `PostedMessage` form for any well-formed platform name. `Action` comes
+  from it, so the move is breaking here too. No code change in `lib`.
+
 ## 0.6.0
 
 - Breaking: depends on `is_tool_definition_vocabulary` ^0.14.0, on
