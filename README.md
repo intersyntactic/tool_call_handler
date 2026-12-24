@@ -64,7 +64,8 @@ final response = await writeAndFormat.reply(input, carrier);
   `is_program_request_vocabulary` `RunResult`: how it ended (`exit 0`,
   `killed: why`, or a program's refusal) and its stdout and stderr, both
   always shown, or that they were not kept. A built file is told by its
-  size and sha256, and a text window by where it sits in the whole text.
+  size and sha256, and a text window by where it sits in the whole text;
+  a run that should have given one and didn't says no answer was accepted.
   Exit 0 is not a measurement.
 
 The library imports `is_action_vocabulary`, `is_outcome_vocabulary`,

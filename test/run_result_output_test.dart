@@ -35,10 +35,22 @@ void main() {
 
   group('output that was not kept', () {
     test('is said to be not kept, not shown as empty', () {
-      expect(told(const Exited(2, output: null)), 'exit 2 (output not kept)');
+      expect(
+        told(const Exited(2, output: null)),
+        'exit 2; no answer was accepted (none, malformed, or over its '
+        'limit), and its output was not kept',
+      );
       expect(
         told(const Killed('timed out', output: null)),
-        'killed: timed out; no exit code (output not kept)',
+        'killed: timed out; no exit code; no answer was accepted (none, '
+        'malformed, or over its limit), and its output was not kept',
+      );
+    });
+
+    test('an exit 0 without the answer does not read as success', () {
+      expect(
+        told(const Exited(0, output: null)),
+        startsWith('exit 0; no answer was accepted'),
       );
     });
   });
@@ -48,7 +60,8 @@ void main() {
     final saved = told(BuiltFileSaved(file, byteCount: 3));
     expect(
       saved,
-      'exit 0; stdout saved as a built file of 3 bytes, sha256 $file',
+      'exit 0; stdout saved as a built file of 3 bytes, sha256 $file; '
+      'stderr not kept',
     );
     expect('$file', matches(RegExp(r'^[0-9a-f]{64}$')));
   });
@@ -64,7 +77,7 @@ void main() {
       expect(
         told(TextWindowRead(window, release: release)),
         'exit 0; docx_text 1.2.0 answered with code points 0 to 5 of 12; '
-        'the rest starts at 5\n--- text ---\nHello',
+        'the rest starts at 5; stderr not kept\n--- text ---\nHello',
       );
     });
 
@@ -78,7 +91,7 @@ void main() {
       expect(
         told(TextWindowRead(window, release: release)),
         'exit 0; docx_text 1.2.0 answered with code points 5 to 12 of 12, '
-        'the end\n--- text ---\nworld!!',
+        'the end; stderr not kept\n--- text ---\nworld!!',
       );
     });
   });

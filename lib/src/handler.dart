@@ -141,32 +141,44 @@ extension HandledBy<I, O> on ToolSpec<I, O> {
 /// same text and failed, are different events; a transcript that shows only
 /// stdout makes them identical. Exit 0 is not a measurement.
 ///
-/// Output the run didn't keep is said to be not kept, never shown as empty.
-/// A built file is told by its hash and size, never its bytes.
+/// Output the run didn't keep, stderr included, is said to be not kept,
+/// never shown as empty. A run that sent stdout to a built file or a text
+/// window and ended without that answer says no answer was accepted, so an
+/// exit 0 there doesn't read as one. A built file is told by its hash and
+/// size, never its bytes.
 const runResultOutput = Output<RunResult>(_runForModel);
 
 String _runForModel(RunResult result) => switch (result) {
-  Exited(:final exitCode, :final output) =>
+  Exited(:final exitCode, output: null) => 'exit $exitCode; $_noAnswerAccepted',
+  Exited(:final exitCode, :final output?) =>
     'exit $exitCode${_streamsForModel(output)}',
-  Killed(:final why, :final output) =>
+  Killed(:final why, output: null) =>
+    'killed: $why; no exit code; $_noAnswerAccepted',
+  Killed(:final why, :final output?) =>
     'killed: $why; no exit code${_streamsForModel(output)}',
   BuiltFileSaved(:final file, :final byteCount) =>
-    'exit 0; stdout saved as a built file of $byteCount bytes, sha256 $file',
+    'exit 0; stdout saved as a built file of $byteCount bytes, sha256 $file'
+        '; stderr not kept',
   TextWindowRead(:final window, :final release) =>
     'exit 0; $release answered with code points ${window.start} to '
         '${window.end} of ${window.total}'
         '${window.isLast ? ', the end' : '; the rest starts at ${window.end}'}'
-        '\n--- text ---\n${window.text}',
+        '; stderr not kept\n--- text ---\n${window.text}',
   ProgramRefused(:final reason, :final line, :final release) =>
     'refused by $release: $reason'
         '${line == null ? '' : ', at line $line of its input'}'
         '; exited non-zero; output not kept',
 };
 
-/// [output]'s streams for the model, after how the run ended; whatever was
-/// empty or not kept, said so.
-String _streamsForModel(({String stdout, String stderr})? output) {
-  if (output == null) return ' (output not kept)';
+/// Said of a run whose stdout went to a built file or a text window, when it
+/// didn't end with that answer: the driver withholds both streams then.
+const _noAnswerAccepted =
+    'no answer was accepted (none, malformed, or over its limit), and its '
+    'output was not kept';
+
+/// [output]'s streams for the model, after how the run ended; whichever was
+/// empty, said so.
+String _streamsForModel(({String stdout, String stderr}) output) {
   final (:stdout, :stderr) = output;
   final anyOut = stdout.trim().isNotEmpty;
   final anyErr = stderr.trim().isNotEmpty;
