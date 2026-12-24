@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.1
+
+- Depends on `is_program_request_vocabulary` ^0.8.0, `is_action_vocabulary`
+  ^0.4.1 and `is_tool_definition_vocabulary` ^0.13.2, the r4 line's move
+  to program_request 0.8.0.
+- `runResultOutput` tells the model every `RunResult` 0.8.0 has. A run
+  whose output was withheld says "output not kept", never shows it empty.
+  A built file is told by its byte count and sha256, never its bytes. A
+  text window gives the program's release, which code points it covers of
+  how many, and its text. A refusal gives the release, the reason and the
+  line, when it names one.
+
 ## 0.5.0
 
 - Breaking: depends on `is_action_vocabulary` ^0.4.0, where a fetch or web

@@ -1,7 +1,8 @@
 import 'package:is_action_vocabulary/is_action_vocabulary.dart'
     show Action, ActionCase;
 import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
-import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
+import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart'
+    hide Output;
 import 'package:is_tool_definition_vocabulary/is_tool_definition_vocabulary.dart';
 
 import 'action.dart';
@@ -139,17 +140,37 @@ extension HandledBy<I, O> on ToolSpec<I, O> {
 /// command that printed a warning and succeeded, and one that printed the
 /// same text and failed, are different events; a transcript that shows only
 /// stdout makes them identical. Exit 0 is not a measurement.
+///
+/// Output the run didn't keep is said to be not kept, never shown as empty.
+/// A built file is told by its hash and size, never its bytes.
 const runResultOutput = Output<RunResult>(_runForModel);
 
-String _runForModel(RunResult result) {
-  final b = StringBuffer(switch (result) {
-    Exited(:final exitCode) => 'exit $exitCode',
-    Killed(:final why) => 'killed: $why; no exit code',
-  });
-  final anyOut = result.stdout.trim().isNotEmpty;
-  final anyErr = result.stderr.trim().isNotEmpty;
-  if (anyOut) b.write('\n--- stdout ---\n${result.stdout.trimRight()}');
-  if (anyErr) b.write('\n--- stderr ---\n${result.stderr.trimRight()}');
-  if (!anyOut && !anyErr) b.write(' (no output)');
-  return b.toString();
+String _runForModel(RunResult result) => switch (result) {
+  Exited(:final exitCode, :final output) =>
+    'exit $exitCode${_streamsForModel(output)}',
+  Killed(:final why, :final output) =>
+    'killed: $why; no exit code${_streamsForModel(output)}',
+  BuiltFileSaved(:final file, :final byteCount) =>
+    'exit 0; stdout saved as a built file of $byteCount bytes, sha256 $file',
+  TextWindowRead(:final window, :final release) =>
+    'exit 0; $release answered with code points ${window.start} to '
+        '${window.end} of ${window.total}'
+        '${window.isLast ? ', the end' : '; the rest starts at ${window.end}'}'
+        '\n--- text ---\n${window.text}',
+  ProgramRefused(:final reason, :final line, :final release) =>
+    'refused by $release: $reason'
+        '${line == null ? '' : ', at line $line of its input'}'
+        '; exited non-zero; output not kept',
+};
+
+/// [output]'s streams for the model, after how the run ended; whatever was
+/// empty or not kept, said so.
+String _streamsForModel(({String stdout, String stderr})? output) {
+  if (output == null) return ' (output not kept)';
+  final (:stdout, :stderr) = output;
+  final anyOut = stdout.trim().isNotEmpty;
+  final anyErr = stderr.trim().isNotEmpty;
+  if (!anyOut && !anyErr) return ' (no output)';
+  return '${anyOut ? '\n--- stdout ---\n${stdout.trimRight()}' : ''}'
+      '${anyErr ? '\n--- stderr ---\n${stderr.trimRight()}' : ''}';
 }
