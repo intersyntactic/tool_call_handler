@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0
+
+- Breaking: depends on `is_action_vocabulary` ^0.6.0, on
+  `is_conversation_vocabulary` ^0.17.0, where a post's outcome is one
+  `PostedMessage` form for any well-formed platform name. `Action` comes
+  from it, so the move is breaking here too.
+- Breaking: depends on `is_tool_definition_vocabulary` ^0.14.1, on
+  `is_tool_expression_vocabulary` ^0.4.0, whose text values refuse lone
+  surrogates and noncharacters and whose `ParameterName.limits` and
+  `RecordKey.limits` are now `.rules`.
+- `is_program_request_vocabulary` ^0.8.1, where a built file carries the
+  media type its flight rule set: `runResultOutput` tells the model it
+  beside the file's size and sha256. Carries 0.5.1's handling of every
+  `RunResult`. There is no 0.6.0.
+
 ## 0.5.1
 
 - Depends on `is_program_request_vocabulary` ^0.8.0, `is_action_vocabulary`

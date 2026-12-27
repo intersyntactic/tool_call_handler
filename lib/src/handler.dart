@@ -144,8 +144,8 @@ extension HandledBy<I, O> on ToolSpec<I, O> {
 /// Output the run didn't keep, stderr included, is said to be not kept,
 /// never shown as empty. A run that sent stdout to a built file or a text
 /// window and ended without that answer says no answer was accepted, so an
-/// exit 0 there doesn't read as one. A built file is told by its hash and
-/// size, never its bytes.
+/// exit 0 there doesn't read as one. A built file is told by its hash, size
+/// and media type, never its bytes.
 const runResultOutput = Output<RunResult>(_runForModel);
 
 String _runForModel(RunResult result) => switch (result) {
@@ -156,9 +156,9 @@ String _runForModel(RunResult result) => switch (result) {
     'killed: $why; no exit code; $_noAnswerAccepted',
   Killed(:final why, :final output?) =>
     'killed: $why; no exit code${_streamsForModel(output)}',
-  BuiltFileSaved(:final file, :final byteCount) =>
-    'exit 0; stdout saved as a built file of $byteCount bytes, sha256 $file'
-        '; stderr not kept',
+  BuiltFileSaved(:final file, :final byteCount, :final contentType) =>
+    'exit 0; stdout saved as a built file of $byteCount bytes, '
+        '${contentType.value}, sha256 $file; stderr not kept',
   TextWindowRead(:final window, :final release) =>
     'exit 0; $release answered with code points ${window.start} to '
         '${window.end} of ${window.total}'

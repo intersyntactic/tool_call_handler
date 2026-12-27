@@ -55,13 +55,17 @@ void main() {
     });
   });
 
-  test('a built file is told by its size and hash, never its bytes', () {
+  test('a built file is told by its size, type and hash, never its bytes', () {
     final file = ObjectId.of(Uint8List.fromList([1, 2, 3]));
-    final saved = told(BuiltFileSaved(file, byteCount: 3));
+    final docx = MediaType.parse(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )!;
+    final saved = told(BuiltFileSaved(file, byteCount: 3, contentType: docx));
     expect(
       saved,
-      'exit 0; stdout saved as a built file of 3 bytes, sha256 $file; '
-      'stderr not kept',
+      'exit 0; stdout saved as a built file of 3 bytes, '
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      ', sha256 $file; stderr not kept',
     );
     expect('$file', matches(RegExp(r'^[0-9a-f]{64}$')));
   });
