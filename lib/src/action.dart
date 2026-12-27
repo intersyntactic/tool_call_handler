@@ -90,6 +90,9 @@ final class Done<A> extends Result<A> {
 
 /// The tool could not answer, because [why]. A [Result] of every tool, since
 /// [Never] is a subtype of every type.
+///
+/// [why] can quote a website or a program, so whoever shows it to the model
+/// puts it on one line, where it can't pass for a line of their own.
 final class Failed extends Result<Never> {
   const Failed(this.why, {this.whatWouldFixIt});
 
