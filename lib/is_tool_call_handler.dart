@@ -1,8 +1,6 @@
-/// What a tool does when it is called: the actions it needs ([Result],
-/// [NeedsAction], carried out through [CarriesOutActions]), a tool definition
-/// from `is_tool_definition_vocabulary` handled by them, and a call run
-/// through to what the model is told.
+/// What a tool does when it is called: the actions it needs carried out
+/// ([NeedsAction], through [CarriesOutActions]) and the answer they lead to
+/// ([Done]), or why it has none ([Failed]).
 library;
 
 export 'src/action.dart';
-export 'src/handler.dart';

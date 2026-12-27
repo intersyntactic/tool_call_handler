@@ -54,10 +54,11 @@ abstract final class NeedsAction<A> extends Result<A> {
 }
 
 /// Carries out an action and gives back what became of it; in the agent loop,
-/// by proposing it for the airlock to decide.
+/// by proposing it for the flight director to decide.
 abstract interface class CarriesOutActions {
   /// [action]'s outcome. It must be the outcome of [action] itself: an
-  /// implementation that returns one from elsewhere bypasses the airlock.
+  /// implementation that returns one from elsewhere bypasses the flight
+  /// director.
   Future<Outcome<O>> carryOut<O extends Object>(Action<O> action);
 }
 
@@ -77,8 +78,7 @@ final class _NeedsAction<O extends Object, A> extends NeedsAction<A> {
       _NeedsAction(_action, (outcome) => _then(outcome).map(f));
 }
 
-/// The tool's answer. [value] reaches the model as its definition's
-/// `Output` writes it out.
+/// The tool's answer, [value].
 final class Done<A> extends Result<A> {
   const Done(this.value);
 
@@ -89,8 +89,10 @@ final class Done<A> extends Result<A> {
 }
 
 /// The tool could not answer, because [why]. A [Result] of every tool, since
-/// [Never] is a subtype of every type; the model is told [why], on one line,
-/// as an error.
+/// [Never] is a subtype of every type.
+///
+/// [why] can quote a website or a program, so whoever shows it to the model
+/// puts it on one line, where it can't pass for a line of their own.
 final class Failed extends Result<Never> {
   const Failed(this.why, {this.whatWouldFixIt});
 

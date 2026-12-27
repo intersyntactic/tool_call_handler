@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.7.0
+
+- Breaking: `ToolHandler`, `HandledBy.handledBy`, `ToolResponse` and
+  `runResultOutput` are gone. Whoever runs a tool drives its `Result`
+  through `NeedsAction.next` and tells the model what it ends in. What is
+  left is `Result`, `NeedsAction`, `Done`, `Failed` and
+  `CarriesOutActions`, on `is_action_vocabulary` and
+  `is_outcome_vocabulary` alone: no more `is_tool_definition_vocabulary`
+  or `is_program_request_vocabulary`.
+- Breaking: depends on `is_action_vocabulary` ^0.6.0 and
+  `is_outcome_vocabulary` ^0.6.0. `Action`, `Outcome` and `WhatWouldFixIt`
+  come from them, so the move is breaking here too. `Failed.whatWouldFixIt`
+  can now be `getApproval`.
+- There is no 0.6.0.
+
+## 0.5.1
+
+- Depends on `is_program_request_vocabulary` ^0.8.0, `is_action_vocabulary`
+  ^0.4.1 and `is_tool_definition_vocabulary` ^0.13.2, the r4 line's move
+  to program_request 0.8.0.
+- `runResultOutput` tells the model every `RunResult` 0.8.0 has. A run
+  whose stdout went to a built file or a text window and that ended
+  without that answer says no answer was accepted and its output was not
+  kept, so an exit 0 there doesn't read as success. A built file is told
+  by its byte count and sha256, never its bytes. A text window gives the
+  program's release, which code points it covers of how many, and its
+  text. Both say stderr was not kept. A refusal gives the release, the
+  reason and the line, when it names one.
+
 ## 0.5.0
 
 - Breaking: depends on `is_action_vocabulary` ^0.4.0, where a fetch or web

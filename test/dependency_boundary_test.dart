@@ -43,8 +43,6 @@ bool _allowed(String target) {
     'package' => const {
       'is_action_vocabulary',
       'is_outcome_vocabulary',
-      'is_program_request_vocabulary',
-      'is_tool_definition_vocabulary',
     }.contains(uri.pathSegments.first),
     '' => !uri.isAbsolute && !uri.pathSegments.contains('..'),
     _ => false,
@@ -69,7 +67,7 @@ void main() {
     expect(
       violations,
       isEmpty,
-      reason: 'is_tool_call_handler joins a definition to runs; it carries out none',
+      reason: 'is_tool_call_handler describes the actions a tool needs; it carries out none',
     );
   });
 }
