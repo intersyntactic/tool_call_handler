@@ -9,9 +9,10 @@
   `CarriesOutActions`, on `is_action_vocabulary` and
   `is_outcome_vocabulary` alone: no more `is_tool_definition_vocabulary`
   or `is_program_request_vocabulary`.
-- Breaking: depends on `is_action_vocabulary` ^0.6.0, on
-  `is_conversation_vocabulary` ^0.17.0 and `is_program_request_vocabulary`
-  ^0.8.0. `Action` comes from it, so the move is breaking here too.
+- Breaking: depends on `is_action_vocabulary` ^0.6.0 and
+  `is_outcome_vocabulary` ^0.6.0. `Action`, `Outcome` and `WhatWouldFixIt`
+  come from them, so the move is breaking here too. `Failed.whatWouldFixIt`
+  can now be `getApproval`.
 - There is no 0.6.0.
 
 ## 0.5.1
