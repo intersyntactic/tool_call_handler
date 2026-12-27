@@ -61,9 +61,12 @@ final response = await writeAndFormat.reply(input, carrier);
   `isError`. A failure after an action that may have changed something also
   tells the model that part of the call may already have been done.
 - `runResultOutput`: an `Output` for a tool whose answer is an
-  `is_program_request_vocabulary` `RunResult`: how it ended (`exit 0`, or
-  `killed: why`) and its stdout and stderr, both always shown. Exit 0 is
-  not a measurement.
+  `is_program_request_vocabulary` `RunResult`: how it ended (`exit 0`,
+  `killed: why`, or a program's refusal) and its stdout and stderr, both
+  always shown, or that they were not kept. A built file is told by its
+  size and sha256, and a text window by where it sits in the whole text;
+  a run that should have given one and didn't says no answer was accepted.
+  Exit 0 is not a measurement.
 
 The library imports `is_action_vocabulary`, `is_outcome_vocabulary`,
 `is_program_request_vocabulary` and `is_tool_definition_vocabulary`, and no
